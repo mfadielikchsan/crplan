@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Material Cost Reduction (CR) Plan Dashboard</title>
+<style>
+:root{
+  --blue-d:#0b4a9e; --blue:#1d6fd6; --blue-l:#e8f1fc; --pp:#2b7de9; --abs:#f4923c;
+  --green:#1f9d49; --ink:#1b2a41; --mute:#5b6b82; --line:#d6e0ee; --bg:#eef3fa; --card:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:13px}
+.wrap{max-width:1500px;margin:0 auto;padding:14px}
+.banner{background:linear-gradient(100deg,#0a4296 0%,#1a64c8 55%,#5aa0ee 100%);color:#fff;border-radius:14px 14px 0 0;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.banner h1{margin:0;font-size:26px;letter-spacing:.2px}
+.banner p{margin:2px 0 0;font-style:italic;opacity:.92}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:#fff;color:var(--blue-d);border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px}
+.btn:hover{background:#e6f0ff}
+.btn.ghost{background:rgba(255,255,255,.15);color:#fff}
+.btn.ghost:hover{background:rgba(255,255,255,.28)}
+select.sel{padding:7px 10px;border-radius:8px;border:0;font-size:13px}
+.panel{background:#f7faff;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.card h3{margin:0 0 8px;font-size:13px}
+.title-pill{display:inline-block;background:var(--blue-d);color:#fff;border-radius:6px;padding:5px 12px;font-weight:700;font-size:13px;margin-bottom:8px}
+
+/* upload */
+#drop{margin:30px auto;max-width:640px;text-align:center;border:2.5px dashed #8db4ea;border-radius:16px;background:#fff;padding:44px 24px;cursor:pointer;transition:.15s}
+#drop.over{background:#e6f0ff;border-color:var(--blue)}
+#drop .ico{font-size:46px}
+#drop h2{margin:8px 0 6px;font-size:20px}
+#drop p{margin:4px 0;color:var(--mute)}
+#drop .hint{font-size:12px;margin-top:14px}
+#msg{margin:10px auto;max-width:900px}
+.alert{padding:10px 14px;border-radius:8px;margin:8px 0;font-size:13px}
+.alert.err{background:#fde8e8;color:#9b1c1c;border:1px solid #f5b5b5}
+.alert.warn{background:#fff6dd;color:#7a5b00;border:1px solid #f3dc92}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+.kpi{display:flex;gap:12px;align-items:center;padding:12px 16px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi svg{width:44px;height:44px;flex:none}
+.kpi .l{font-weight:700;font-size:13px}
+.kpi .l small{display:block;font-weight:500;color:var(--mute)}
+.kpi .v{font-size:25px;font-weight:800;line-height:1.15}
+.kpi .v.g{color:var(--green)} .kpi .v.b{color:var(--blue)} .kpi .v.d{color:var(--blue-d)}
+.pills{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.pill{color:#fff;border-radius:6px;padding:2px 9px;font-size:11px;font-weight:700}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.chartbox{position:relative;height:250px}
+.cumwrap{display:flex;gap:6px}
+.cumwrap .chartbox{flex:1;min-width:0}
+.side{display:flex;flex-direction:column;justify-content:center;gap:10px;width:74px}
+.side div{border-radius:8px;padding:6px;text-align:center;font-weight:700;font-size:12px;color:#222}
+.target{position:absolute;right:10px;top:8px;border:1.5px solid var(--green);border-radius:8px;background:#fff;padding:3px 10px;font-size:11px;text-align:center;z-index:2}
+.target b{display:block;color:var(--green);font-size:13px}
+
+.row3{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1.15fr) minmax(0,.95fr);gap:12px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:3px 5px;text-align:left;font-size:11px}
+th{background:var(--blue-d);color:#fff;text-align:center;font-weight:600}
+td.c{text-align:center} td.r{text-align:right}
+.gantt-scroll{overflow-x:auto}
+.gantt td.m{width:25px;min-width:25px;padding:0;height:17px}
+.gantt td.on{background:#27b34f;border-color:#fff}
+.gantt td.off{background:#eef0f3;border-color:#fff}
+.gantt th.mh{font-size:10px;padding:3px 1px}
+.pp-bg{background:#d6e7fb} .abs-bg{background:#fde3c8}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:11px;align-items:center}
+.legend i{display:inline-block;width:22px;height:11px;border-radius:3px;vertical-align:middle;margin-right:4px}
+.recap th{background:var(--blue-d)}
+.recap tr.tot td{background:#e3f5e3;font-weight:700}
+.recap tr.tot td.g{color:var(--green)}
+.top{display:flex;flex-direction:column;gap:5px}
+.top .it{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:6px;font-size:10.5px}
+.top .nm{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .bar{display:flex;align-items:center;gap:6px}
+.top .bar span.b{height:14px;border-radius:2px;display:block}
+.top .bar em{font-style:normal;font-weight:700}
+.insight{display:flex;flex-direction:column;gap:10px}
+.insight .it{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.35}
+.insight .ck{flex:none;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;font-size:11px;display:grid;place-items:center;margin-top:1px}
+.insight b{font-weight:800}
+footer{color:var(--mute);font-size:11px;text-align:center;margin-top:10px}
+.hidden{display:none!important}
+
+@media (max-width:1150px){
+  .kpis{grid-template-columns:repeat(2,1fr)} .kpi{border-bottom:1px solid var(--line)}
+  .row2,.row3{grid-template-columns:1fr}
+}
+@media print{
+  @page{size:A3 landscape;margin:8mm}
+  body{background:#fff} .tools,#drop,#msg,footer{display:none!important}
+  .wrap{padding:0;max-width:none} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">
+    <div>
+      <h1 id="ttl">Material Cost Reduction (CR) Plan</h1>
+      <p>Rencana Implementasi, Saving Bulanan, dan Akumulasi Opportunity</p>
+    </div>
+    <div class="tools">
+      <select id="sheetSel" class="sel hidden" title="Pilih sheet"></select>
+      <button class="btn" id="btnUpload">⬆ Upload Excel</button>
+      <button class="btn ghost hidden" id="btnPrint">🖨 Cetak / PDF</button>
+      <input type="file" id="file" accept=".xlsx,.xlsm,.xls" class="hidden">
+    </div>
+  </div>
+  <div class="panel">
+    <div id="msg"></div>
+
+    <div id="drop">
+      <div class="ico">📊</div>
+      <h2>Tarik &amp; lepas file Excel di sini</h2>
+      <p>atau klik untuk memilih file (.xlsx)</p>
+      <p class="hint">Data dibaca langsung di browser Anda — file tidak diunggah ke server mana pun.</p>
+      <p class="hint"><a href="#" id="btnSample">Lihat contoh tampilan</a></p>
+    </div>
+
+    <div id="dash" class="hidden">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="row2">
+        <div class="card"><span class="title-pill">Monthly CR Saving <span class="yr"></span> <span class="matlbl"></span></span>
+          <div class="chartbox"><canvas id="c1"></canvas></div></div>
+        <div class="card"><span class="title-pill">Cumulative CR Saving <span class="yr"></span> <span class="matlbl"></span></span>
+          <div class="cumwrap"><div class="chartbox"><div class="target" id="target"></div><canvas id="c2"></canvas></div>
+          <div class="side" id="side"></div></div></div>
+      </div>
+
+      <div class="row3">
+        <div class="card"><span class="title-pill">Implementation Plan (Gantt) – CR per Part</span>
+          <div class="gantt-scroll"><table class="gantt" id="gantt"></table></div>
+          <div class="legend"><span><i style="background:#27b34f"></i>= CR berjalan (saving aktif)</span><span><i style="background:#eef0f3"></i>= Belum berjalan</span><span><i class="pp-bg"></i>= Part PP</span><span><i class="abs-bg"></i>= Part ABS</span></div>
+        </div>
+        <div class="col">
+          <div class="card"><span class="title-pill">Rekap Opportunity &amp; Kontribusi</span><table class="recap" id="recap"></table></div>
+          <div class="card"><span class="title-pill">Kontribusi Opportunity per Part (Top 10)</span><div class="top" id="top"></div>
+            <div class="legend" id="topLegend"></div></div>
+        </div>
+        <div class="card"><span class="title-pill">💡 Key Insight</span><div class="insight" id="insight"></div></div>
+      </div>
+    </div>
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// <parser>
+const MONTHS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agus','Sept','Okt','Nov','Des'];
+const MKEYS=['jan','feb','mar','apr','mei','jun','jul','agu','sep','okt','nov','des'];
+const MALIAS={may:4,aug:7,oct:9,dec:11};
+function monthIdx(v){
+  if(v==null) return -1;
+  const s=String(v).trim().toLowerCase();
+  if(!s||s.length>10) return -1;
+  const k=s.slice(0,3);
+  let i=MKEYS.indexOf(k);
+  if(i<0&&(k in MALIAS)) i=MALIAS[k];
+  return i;
+}
+function parseNum(v){
+  if(typeof v==='number') return isFinite(v)?v:0;
+  if(v==null) return 0;
+  let s=String(v).replace(/rp/ig,'').replace(/\s/g,'');
+  if(!s||s==='-') return 0;
+  const neg=/^\(.*\)$/.test(s)||s.startsWith('-');
+  s=s.replace(/[()\-]/g,'');
+  if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s=s.replace(/\./g,'').replace(',','.');
+  else s=s.replace(/,/g,'');
+  const n=parseFloat(s);
+  return isNaN(n)?0:(neg?-n:n);
+}
+const norm=c=>String(c==null?'':c).replace(/\s+/g,' ').trim().toLowerCase();
+
+function parseSheet(rows){
+  const parts=[], warnings=[], shifted=[]; let noMonth=0;
+  for(let r=0;r<rows.length;r++){
+    const row=rows[r]||[]; const cells=row.map(norm);
+    const oi=cells.findIndex(c=>/^opportunity\s*\/\s*tahun/.test(c));
+    if(oi<0) continue;
+    let mat=''; for(let c=0;c<oi;c++){ if(cells[c]){ mat=String(row[c]).trim().toUpperCase(); break; } }
+    if(!mat) continue;
+    const oci=cells.findIndex(c=>/^opportunity terhadap cps/.test(c));
+    let hr=-1;
+    for(let k=r+1;k<=r+3&&k<rows.length;k++){ if((rows[k]||[]).map(norm).some(c=>c==='part')){hr=k;break;} }
+    if(hr<0) continue;
+    const h=rows[hr].map(norm); const find=re=>h.findIndex(c=>re.test(c));
+    const col={part:find(/^part$/),qty:find(/kebutuhan/),curMat:find(/material current/),curPrice:find(/harga current.*kg/),
+      newMat:find(/material rekomendasi/),newPrice:find(/harga new.*kg/),cps:find(/harga material cps/),saving:find(/^saving/)};
+    let n=0;
+    for(let k=hr+1;k<rows.length;k++){
+      const dr=rows[k]||[]; const dn=dr.map(norm);
+      if(dn.slice(0,col.part+1).some(c=>c==='jumlah')) break;
+      const name=String(dr[col.part]==null?'':dr[col.part]).trim();
+      if(!name){ if(dn.every(x=>!x)) break; else continue; }
+      let start=-1;
+      for(let c=(oci>=0?oci:oi)+1;c<dr.length;c++){ const m=monthIdx(dr[c]); if(m>=0){start=m;break;} }
+      let saving=col.saving>=0?parseNum(dr[col.saving]):0;
+      let opp=parseNum(dr[oi]);
+      const oppCps=oci>=0?parseNum(dr[oci]):0;
+      // bulan mulai efektif = 12 - (opportunity/tahun ÷ saving per bulan); dipakai agar akumulasi sama dengan opportunity
+      if(saving>0&&opp>0){
+        const mo=opp/saving, rm=Math.round(mo);
+        if(Math.abs(mo-rm)<0.02&&rm>=1&&rm<=12){
+          const d=12-rm;
+          if(start>=0&&d!==start) shifted.push(name+' ('+MONTHS[start]+' → '+MONTHS[d]+')');
+          start=d;
+        }
+      }
+      if(start<0){ start=0; noMonth++; }
+      if(!(opp>0)&&saving>0) opp=saving*(12-start);
+      if(!(saving>0)&&opp>0) saving=opp/(12-start);
+      parts.push({mat,no:++n,name,qty:col.qty>=0?parseNum(dr[col.qty]):0,
+        curMat:col.curMat>=0?String(dr[col.curMat]||'').trim():'',newMat:col.newMat>=0?String(dr[col.newMat]||'').trim():'',
+        curPrice:col.curPrice>=0?parseNum(dr[col.curPrice]):0,newPrice:col.newPrice>=0?parseNum(dr[col.newPrice]):0,
+        cps:col.cps>=0?parseNum(dr[col.cps]):0,saving,opp,oppCps,start});
+    }
+  }
+  if(shifted.length) warnings.push('Bulan mulai disesuaikan dengan perhitungan opportunity/tahun ÷ saving per bulan: '+shifted.join('; ')+'.');
+  if(noMonth) warnings.push(noMonth+' part tidak punya bulan mulai CR (kolom di kanan "opportunity terhadap CPS") — diasumsikan mulai Jan.');
+  return {parts,warnings};
+}
+
+function buildModel(parts,year){
+  const mats=[...new Set(parts.map(p=>p.mat))];
+  const monthly={},cum={};
+  mats.forEach(m=>{
+    monthly[m]=Array.from({length:12},(_,i)=>parts.filter(p=>p.mat===m&&p.start<=i).reduce((a,p)=>a+p.saving,0));
+    let s=0; cum[m]=monthly[m].map(v=>(s+=v));
+  });
+  const sum=(arr,f)=>arr.reduce((a,x)=>a+f(x),0);
+  const totalOpp=sum(parts,p=>p.opp), totalCps=sum(parts,p=>p.oppCps);
+  const byMat=mats.map(m=>{const ps=parts.filter(p=>p.mat===m);return{mat:m,count:ps.length,opp:sum(ps,p=>p.opp),run:sum(ps,p=>p.saving)};});
+  const starts=parts.map(p=>p.start);
+  return {mats,monthly,cum,totalOpp,totalCps,byMat,runRate:sum(parts,p=>p.saving),
+    first:Math.min(...starts),last:Math.max(...starts),avgCps:totalCps>0?totalOpp/totalCps:null,year,parts};
+}
+// </parser>
+
+/* ===== helpers ===== */
+const COL={PP:'#2b7de9',ABS:'#f4923c'}, TINT={PP:'#cfe4fb',ABS:'#fde0c4'}, EXTRA=['#2eaf6b','#8e6bd8','#e0546b','#14a3b8'];
+const colorOf=(m,mats)=>COL[m]||EXTRA[(mats.indexOf(m)-2+EXTRA.length*2)%EXTRA.length];
+const fmt=(n,d=0)=>new Intl.NumberFormat('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+const fM=n=>'Rp '+fmt(n/1e9,2)+' M', fJt=n=>fmt(n/1e6,2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+let charts=[], WB=null, FILENAME='';
+
+const ICON={
+ coins:'<svg viewBox="0 0 48 48" fill="none" stroke="#1d6fd6" stroke-width="2.5"><ellipse cx="18" cy="14" rx="11" ry="5"/><path d="M7 14v8c0 3 5 5 11 5s11-2 11-5v-8M7 22v8c0 3 5 5 11 5s11-2 11-5v-8"/><ellipse cx="32" cy="28" rx="11" ry="5" fill="#fff"/><path d="M21 28v8c0 3 5 5 11 5s11-2 11-5v-8"/></svg>',
+ gear:'<svg viewBox="0 0 48 48" fill="#1d6fd6"><path d="M27 4h-6l-1 6a14 14 0 0 0-4 2l-5-3-4 4 3 5a14 14 0 0 0-2 4l-6 1v6l6 1a14 14 0 0 0 2 4l-3 5 4 4 5-3a14 14 0 0 0 4 2l1 6h6l1-6a14 14 0 0 0 4-2l5 3 4-4-3-5a14 14 0 0 0 2-4l6-1v-6l-6-1a14 14 0 0 0-2-4l3-5-4-4-5 3a14 14 0 0 0-4-2zM24 17a7 7 0 1 1 0 14 7 7 0 0 1 0-14z"/></svg>',
+ cal:'<svg viewBox="0 0 48 48" fill="none" stroke="#1d6fd6" stroke-width="3"><rect x="6" y="9" width="36" height="33" rx="4"/><path d="M6 19h36M15 5v8M33 5v8"/><g fill="#1d6fd6" stroke="none"><rect x="12" y="24" width="5" height="5"/><rect x="21" y="24" width="5" height="5"/><rect x="30" y="24" width="5" height="5"/><rect x="12" y="33" width="5" height="5"/><rect x="21" y="33" width="5" height="5"/></g></svg>',
+ bars:'<svg viewBox="0 0 48 48" fill="#1d6fd6"><rect x="6" y="28" width="8" height="14" rx="1"/><rect x="19" y="18" width="8" height="24" rx="1"/><rect x="32" y="6" width="8" height="36" rx="1"/></svg>',
+ pct:'<svg viewBox="0 0 48 48" fill="none" stroke="#1d6fd6" stroke-width="3"><path d="M6 8h20l16 16-16 16L6 24z"/><circle cx="16" cy="18" r="2"/><path d="M20 30l10-10"/><circle cx="31" cy="31" r="2.5"/></svg>'
+};
+
+/* ===== file handling ===== */
+function showMsg(html,cls){ $('msg').innerHTML=html?`<div class="alert ${cls}">${html}</div>`:''; }
+function addMsg(html,cls){ $('msg').insertAdjacentHTML('beforeend',`<div class="alert ${cls}">${html}</div>`); }
+
+function loadFile(f){
+  if(!f) return;
+  FILENAME=f.name;
+  const rd=new FileReader();
+  rd.onload=e=>{
+    try{
+      const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+      const hidden={}; ((wb.Workbook&&wb.Workbook.Sheets)||[]).forEach(s=>{hidden[s.name]=s.Hidden>0;});
+      const sheets={};
+      wb.SheetNames.forEach(n=>{ if(hidden[n]) return;
+        sheets[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}); });
+      useWorkbook(sheets);
+    }catch(err){ console.error(err); showMsg('Gagal membaca file: '+esc(err.message),'err'); }
+  };
+  rd.readAsArrayBuffer(f);
+}
+
+function useWorkbook(sheets){
+  WB={};
+  Object.keys(sheets).forEach(n=>{ const r=parseSheet(sheets[n]); if(r.parts.length) WB[n]=r; });
+  const names=Object.keys(WB);
+  if(!names.length){
+    $('dash').classList.add('hidden'); $('drop').classList.remove('hidden');
+    showMsg('Tidak ada sheet dengan format CR yang dikenali. Pastikan ada tabel dengan kolom <b>Part</b>, <b>saving</b>, <b>opportunity /tahun</b>, '+
+      '<b>opportunity terhadap CPS /tahun</b> dan kolom bulan mulai CR (jan/feb/mar…) di sebelah kanannya, dengan judul blok <b>PP</b> / <b>ABS</b>. '+
+      'Jika nilai kosong, buka dan simpan ulang file di Excel agar hasil formula tersimpan.','err');
+    return;
+  }
+  const sel=$('sheetSel');
+  sel.innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  sel.value=names[names.length-1];            // default: sheet terakhir (plan terbaru)
+  sel.classList.toggle('hidden',names.length<2);
+  render(sel.value);
+}
+
+function render(name){
+  const {parts,warnings}=WB[name];
+  const ym=(FILENAME.match(/20\d\d/)||[])[0]||'2027';
+  const M=buildModel(parts,ym);
+  showMsg('');
+  warnings.forEach(w=>addMsg(w,'warn'));
+  $('drop').classList.add('hidden'); $('dash').classList.remove('hidden'); $('btnPrint').classList.remove('hidden');
+  const ml=M.mats.join(' + ');
+  $('ttl').textContent=`Material Cost Reduction (CR) Plan ${ym} (${ml})`;
+  document.title=`CR Plan ${ym} (${ml})`;
+  document.querySelectorAll('.yr').forEach(e=>e.textContent=ym);
+  document.querySelectorAll('.matlbl').forEach(e=>e.textContent=`(${ml})`);
+  renderKpis(M); renderCharts(M); renderGantt(M); renderRecap(M); renderTop(M); renderInsight(M);
+  $('foot').textContent=`Sumber: ${FILENAME||'data contoh'} · sheet "${name}" · saving per bulan dihitung dari kolom saving × bulan mulai CR.`;
+}
+
+/* ===== render ===== */
+function renderKpis(M){
+  const period=M.first===M.last?`${MONTHS[M.first]} ${M.year}`:`${MONTHS[M.first]} – ${MONTHS[M.last]} ${M.year}`;
+  const pills=(f,label)=>`<div class="pills">${M.byMat.map(b=>`<span class="pill" style="background:${colorOf(b.mat,M.mats)}">${b.mat} : ${f(b)}</span>`).join('')}</div>`;
+  $('kpis').innerHTML=`
+   <div class="kpi">${ICON.coins}<div><div class="l">Total CR Opportunity<br><small>(${M.year})</small></div><div class="v g">${fM(M.totalOpp).replace('M','M')}</div></div></div>
+   <div class="kpi">${ICON.gear}<div><div class="l">Jumlah Part CR</div><div class="v b">${M.parts.length} Part</div>${pills(b=>b.count+' Part')}</div></div>
+   <div class="kpi">${ICON.cal}<div><div class="l">Periode Implementasi</div><div class="v d">${period}</div></div></div>
+   <div class="kpi">${ICON.bars}<div><div class="l">Monthly Saving<small>(Run Rate Akhir Tahun)</small></div><div class="v g">Rp ${fJt(M.runRate)} Jt/bln</div>${pills(b=>'Rp '+fJt(b.run)+' Jt')}</div></div>
+   <div class="kpi">${ICON.pct}<div><div class="l">Rata-rata Saving<br>terhadap CPS</div><div class="v g">${M.avgCps==null?'-':'± '+fmt(M.avgCps*100,1)+'%'}</div></div></div>`;
+}
+
+const labelsPlugin={id:'labels',afterDatasetsDraw(chart,_a,o){
+  const {ctx}=chart; ctx.save(); ctx.textAlign='center';
+  if(o.mode==='stack'){
+    const ds=chart.data.datasets, n=ds[0].data.length;
+    ds.forEach((d,i)=>{ chart.getDatasetMeta(i).data.forEach((el,j)=>{
+      const v=d.data[j]; if(!v||Math.abs(el.base-el.y)<13) return;
+      ctx.fillStyle='#fff'; ctx.font='600 9px Segoe UI,Arial'; ctx.fillText(fmt(v,2),el.x,(el.y+el.base)/2+3); }); });
+    for(let j=0;j<n;j++){ let tot=0,top=1e9; ds.forEach((d,i)=>{tot+=d.data[j]||0; const el=chart.getDatasetMeta(i).data[j]; if(el) top=Math.min(top,el.y);});
+      ctx.fillStyle='#222'; ctx.font='700 10px Segoe UI,Arial'; ctx.fillText(fmt(tot,2),chart.getDatasetMeta(0).data[j].x,top-5); }
+  } else {
+    const i=chart.data.datasets.length-1, d=chart.data.datasets[i];
+    chart.getDatasetMeta(i).data.forEach((el,j)=>{ ctx.fillStyle='#14783a'; ctx.font='700 10px Segoe UI,Arial'; ctx.fillText(fmt(d.data[j],2),el.x,el.y-9); });
+  }
+  ctx.restore();}};
+
+function renderCharts(M){
+  charts.forEach(c=>c.destroy()); charts=[];
+  const mono=M.mats.map(m=>({label:`${m} (${M.parts.filter(p=>p.mat===m).length} Part)`,data:M.monthly[m].map(v=>v/1e6),backgroundColor:colorOf(m,M.mats),borderWidth:0,stack:'s'}));
+  charts.push(new Chart($('c1'),{type:'bar',data:{labels:MONTHS,datasets:mono},plugins:[labelsPlugin],
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:18}},animation:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:10}}},labels:{mode:'stack'},tooltip:{callbacks:{label:c=>`${c.dataset.label}: Rp ${fmt(c.parsed.y,2)} Jt`}}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,title:{display:true,text:'Saving (Rp Juta)',font:{size:10}},ticks:{font:{size:10}}}}}}));
+  const areas=M.mats.map(m=>{const c=colorOf(m,M.mats);return{type:'line',label:`${m} (${M.parts.filter(p=>p.mat===m).length} Part)`,data:M.cum[m].map(v=>v/1e9),
+    borderColor:c,backgroundColor:c+'55',fill:true,pointRadius:0,borderWidth:1.5,stack:'area',tension:.25};});
+  const tot=MONTHS.map((_,i)=>M.mats.reduce((a,m)=>a+M.cum[m][i],0)/1e9);
+  areas.push({type:'line',label:`Total (${M.mats.join(' + ')})`,data:tot,borderColor:'#1f9d49',backgroundColor:'#1f9d49',fill:false,pointRadius:3,borderWidth:2,stack:'total',tension:.25});
+  charts.push(new Chart($('c2'),{data:{labels:MONTHS,datasets:areas},plugins:[labelsPlugin],
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:34,right:6}},animation:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:10}}},labels:{mode:'line'},tooltip:{callbacks:{label:c=>`${c.dataset.label}: Rp ${fmt(c.parsed.y,2)} M`}}},
+      scales:{x:{grid:{display:false}},y:{stacked:true,beginAtZero:true,title:{display:true,text:'Akumulasi (Rp Miliar)',font:{size:10}},ticks:{font:{size:10}}}}}}));
+  $('target').innerHTML=`Target Akhir Tahun<b>Rp ${fmt(M.totalOpp,0)}</b>`;
+  $('side').innerHTML=[...M.mats].reverse().map(m=>`<div style="background:${TINT[m]||'#dff3e6'}">${m}<br>${fmt(M.cum[m][11]/1e9,2)} M</div>`).join('');
+}
+
+function renderGantt(M){
+  let h=`<tr><th>No</th><th>Part</th><th>Mat.</th><th>Opportunity<br>/tahun (Rp)</th><th>Mulai<br>CR</th>${MONTHS.map(m=>`<th class="mh">${m}</th>`).join('')}</tr>`;
+  M.parts.forEach((p,i)=>{
+    const bg=(p.mat==='ABS'?'abs-bg':'pp-bg');
+    h+=`<tr><td class="c ${bg}">${i+1}</td><td class="${bg}">${esc(p.name)}</td><td class="c ${bg}">${esc(p.mat)}</td><td class="r ${bg}">${fmt(p.opp)}</td><td class="c ${bg}">${MONTHS[p.start]}</td>`+
+      MONTHS.map((_,m)=>`<td class="m ${m>=p.start?'on':'off'}"></td>`).join('')+'</tr>';
+  });
+  $('gantt').innerHTML=h;
+}
+
+function renderRecap(M){
+  let h='<tr><th>Material</th><th>Jumlah Part</th><th>Opportunity (Rp)</th><th>Kontribusi</th></tr>';
+  M.byMat.forEach(b=>{ h+=`<tr><td class="c"><b>${esc(b.mat)}</b></td><td class="c">${b.count} Part</td><td class="r">${fmt(b.opp)}</td><td class="c">${fmt(b.opp/M.totalOpp*100,1)}%</td></tr>`; });
+  h+=`<tr class="tot"><td class="c">Total</td><td class="c">${M.parts.length} Part</td><td class="r g">Rp ${fmt(M.totalOpp)}</td><td class="c">100,0%</td></tr>`;
+  $('recap').innerHTML=h;
+}
+
+function renderTop(M){
+  const t=[...M.parts].sort((a,b)=>b.opp-a.opp).slice(0,10), mx=t[0].opp;
+  $('top').innerHTML=t.map(p=>{const c=colorOf(p.mat,M.mats),pc=p.opp/M.totalOpp*100;
+    return `<div class="it"><div class="nm" title="${esc(p.name)}">${esc(p.name)} (${esc(p.mat)})</div><div class="bar"><span class="b" style="width:${Math.max(4,p.opp/mx*70)}%;background:${c}"></span><em>${fmt(pc,1)}%</em></div></div>`;}).join('');
+  $('topLegend').innerHTML=M.mats.map(m=>`<span><i style="background:${colorOf(m,M.mats)}"></i>${m}</span>`).join('');
+}
+
+function renderInsight(M){
+  const t=[...M.parts].sort((a,b)=>b.opp-a.opp), pc=p=>fmt(p.opp/M.totalOpp*100,1)+'%';
+  const split=M.byMat.map(b=>`${b.mat} ${fmt(b.opp/M.totalOpp*100,1)}%`).join(' / ');
+  const cnt=M.byMat.map(b=>`${b.mat} ${b.count}`).join(' + ');
+  const top=`<b>${esc(t[0].name)}</b> (${pc(t[0])})`+(t[1]?`, diikuti <b>${esc(t[1].name)}</b> (${pc(t[1])})`:'')+(t[2]?` dan <b>${esc(t[2].name)}</b> (${pc(t[2])})`:'')+'.';
+  const items=[
+    `Total opportunity: <b>${fM(M.totalOpp)}</b> (${M.parts.length} part: ${cnt}).`,
+    `Run rate saving: <b>Rp ${fJt(M.runRate)} Jt/bln</b> (mulai ${MONTHS[M.last]} – Des).`,
+    M.first===M.last?`Implementasi serentak di <b>${MONTHS[M.first]} ${M.year}</b>.`:`Implementasi bertahap: <b>${MONTHS[M.first]} – ${MONTHS[M.last]} ${M.year}</b>.`,
+    `Kontribusi material: <b>${split}</b>.`,
+    `Kontribusi terbesar: ${top}`];
+  if(M.avgCps!=null) items.push(`Rata-rata saving terhadap CPS: <b>± ${fmt(M.avgCps*100,1)}%</b>.`);
+  $('insight').innerHTML=items.map(x=>`<div class="it"><span class="ck">✓</span><div>${x}</div></div>`).join('');
+}
+
+/* ===== events ===== */
+const drop=$('drop'), fi=$('file');
+drop.addEventListener('click',e=>{ if(e.target.id!=='btnSample') fi.click(); });
+$('btnUpload').onclick=()=>fi.click();
+fi.onchange=()=>{ loadFile(fi.files[0]); fi.value=''; };
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+document.addEventListener('drop',e=>{ if(e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
+$('sheetSel').onchange=e=>render(e.target.value);
+$('btnPrint').onclick=()=>window.print();
+$('btnSample').onclick=e=>{ e.preventDefault(); FILENAME='CR_Material_2027.xlsx (contoh)'; useWorkbook({'plan 3':SAMPLE}); };
+
+const SAMPLE=[["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""],["","PP","","","Current","","New Develop","","Standar / CPS","Cost Material  (  /bulan)","","","","opportunity  /tahun","opportunity terhadap CPS  /tahun",""],["","No","Part ","Kebutuhan  / bulan ","Material Current (2026)","Harga Current /kg (2026)","Material Rekomendasi (2027)","Harga New /kg (2027)","Harga material CPS","Harga Current (2026)","Harga New (2027)","Harga menggunakan CPS","saving","","",""],["",1.0,"FENDER RR SET K2FP",30000.0,"PP EXXON + PP SP [50:50]"," Rp 19,500 ","PP Exxon + PP SP [25:75]"," Rp 16,250 ",27000.0," Rp 585,000,000 "," Rp 487,500,000 "," Rp 810,000,000 "," Rp 97,500,000 "," Rp 1,170,000,000 "," Rp 3,870,000,000 ","jan"],["","2","COVER, FR TOP ASSY K1AL",4159.0,""," Rp 19,500 ",""," Rp 16,250 ",27000.0," Rp 81,100,500 "," Rp 67,583,750 "," Rp 112,293,000 "," Rp 13,516,750 "," Rp 108,134,000 "," Rp 536,511,000 ","mei"],["","3","SET ILLUS,RR CENTER COVER K1AL",2178.0,""," Rp 19,500 ",""," Rp 16,250 ",27000.0," Rp 42,471,000 "," Rp 35,392,500 "," Rp 58,806,000 "," Rp 7,078,500 "," Rp 56,628,000 "," Rp 280,962,000 ","mei"],["","4","STEP, FLOOR K2VM",23000.0,""," Rp 19,500 ",""," Rp 17,750 ",27000.0," Rp 448,500,000 "," Rp 408,250,000 "," Rp 621,000,000 "," Rp 40,250,000 "," Rp 241,500,000 "," Rp 2,553,000,000 ","jun"],["","5","LID,BATTERY K2VM",3000.0,""," Rp 19,500 ",""," Rp 17,750 ",27000.0," Rp 58,500,000 "," Rp 53,250,000 "," Rp 81,000,000 "," Rp 5,250,000 "," Rp 31,500,000 "," Rp 333,000,000 ","jun"],["","6","COVER R/L UNDER SIDE K2VM",10000.0,"PP EXXON + PP SP [50:50]"," Rp 19,000 ","PP CPH 2 + PP XB H4 [20:80]",17500.0,27000.0," Rp 190,000,000 "," Rp 175,000,000 "," Rp 270,000,000 "," Rp 15,000,000 "," Rp 150,000,000 "," Rp 1,140,000,000 ","mar"],["","7","COVER RR CENTER K2VM",7300.0,""," Rp 19,000 ","",17500.0,27000.0," Rp 138,700,000 "," Rp 127,750,000 "," Rp 197,100,000 "," Rp 10,950,000 "," Rp 109,500,000 "," Rp 832,200,000 ","mar"],["","8","FENDER,REAR ASSY (K1AL",30000.0,""," Rp 19,000 ","",17500.0,27000.0," Rp 570,000,000 "," Rp 525,000,000 "," Rp 810,000,000 "," Rp 45,000,000 "," Rp 540,000,000 "," Rp 3,420,000,000 ","jan"],["","9","COVER UNDER K0JA","  4,549 ",""," Rp 19,000 ","",17500.0,27000.0," Rp 86,431,000 "," Rp 79,607,500 "," Rp 122,823,000 "," Rp 6,823,500 "," Rp 75,058,500 "," Rp 518,586,000 ","feb"],["","10","COVER R UNDER SIDE K2SA",4000.0,""," Rp 19,000 ","",17500.0,27000.0," Rp 76,000,000 "," Rp 70,000,000 "," Rp 108,000,000 "," Rp 6,000,000 "," Rp 54,000,000 "," Rp 456,000,000 ","apr"],["","11","COVER L UNDER SIDE K2SA",4000.0,""," Rp 19,000 ","",17500.0,27000.0," Rp 76,000,000 "," Rp 70,000,000 "," Rp 108,000,000 "," Rp 6,000,000 "," Rp 54,000,000 "," Rp 456,000,000 ","apr"],["","12","COVER, R/L BODY SIDE SET K2SM",8000.0,""," Rp 19,000 ","",17500.0,27000.0," Rp 152,000,000 "," Rp 140,000,000 "," Rp 216,000,000 "," Rp 12,000,000 "," Rp 72,000,000 "," Rp 912,000,000 ","jun"],["","13","COVER MAIN PIPE SET K03 ",4000.0,""," Rp 19,000 ","",17500.0,27000.0," Rp 76,000,000 "," Rp 70,000,000 "," Rp 108,000,000 "," Rp 6,000,000 "," Rp 36,000,000 "," Rp 456,000,000 ","jun"],["","JUMLAH","","","","","","","","","","",""," Rp 2,698,320,500 "," Rp 14,396,259,000 ",""],["","","","","","","","","","","","","","","",""],["","ABS","","","","","","","","","","","","opportunity  /tahun","opportunity terhadap CPS  /tahun",""],["","No","Part ","Kebutuhan  / bulan ","Material Current (2026)","Harga Current /kg (2026)","Material Rekomendasi (2027)","Harga New /kg (2027)","Harga material CPS","Harga  old (2026)","Harga New (2027)","Harga menggunakan CPS","saving","","",""],["",1.0,"FENDER FR K2FA",20000.0,"ABS Kingfa",31000.0,"ABS Kingfa + ABS MALAY"," Rp 28,500 ",37000.0," Rp 620,000,000 "," Rp 570,000,000 "," Rp 740,000,000 "," Rp 50,000,000 "," Rp 600,000,000 "," Rp 2,040,000,000 ","jan"],["",2.0,"COVER FRONT K2VM",7400.0,"",31000.0,""," Rp 28,500 ",37000.0," Rp 229,400,000 "," Rp 210,900,000 "," Rp 273,800,000 "," Rp 18,500,000 "," Rp 185,000,000 "," Rp 754,800,000 ","mar"],["",3.0,"COVER INNER UPPER K2VM",8619.0,"",31000.0,""," Rp 28,500 ",37000.0," Rp 267,189,000 "," Rp 245,641,500 "," Rp 318,903,000 "," Rp 21,547,500 "," Rp 215,475,000 "," Rp 879,138,000 ","mar"],["",4.0,"COVER,L BODY K1YH",11500.0,"",31000.0,""," Rp 28,500 ",37000.0," Rp 356,500,000 "," Rp 327,750,000 "," Rp 425,500,000 "," Rp 28,750,000 "," Rp 230,000,000 "," Rp 1,173,000,000 ","mei"],["",5.0,"COVER,R BODY K1YH",12000.0,"",31000.0,""," Rp 28,500 ",37000.0," Rp 372,000,000 "," Rp 342,000,000 "," Rp 444,000,000 "," Rp 30,000,000 "," Rp 240,000,000 "," Rp 1,224,000,000 ","mei"],["","JUMLAH","","","","","","","","","","",""," Rp 1,470,475,000 "," Rp 6,070,938,000 ",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","","","","",""],["","","","","","","","","","","","",""," Rp 4,168,795,500 "," Rp 20,467,197,000 ",""]];
+</script>
+</body>
+</html>
